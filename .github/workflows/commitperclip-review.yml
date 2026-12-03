@@ -13,6 +13,11 @@ permissions:
   checks: write
   contents: read
 
+# Cancel superseded runs (not merge_group).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event_name != 'merge_group' }}
+
 jobs:
   review:
     runs-on: ubuntu-latest
