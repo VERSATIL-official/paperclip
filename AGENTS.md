@@ -230,7 +230,7 @@ PR #2218 (`feat/external-adapter-phase1`) adds external adapter support. See roo
 The Enterprise Actions budget is capped at **$300/month with a hard block** and is shared by every repo in VERSATIL-official. Hosted macOS costs about 10x Linux per minute ([pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing)).
 
 - Never start a workflow, re-run, or push an empty commit just to verify. Read existing runs with `gh run list` / `gh run view`, and run checks locally first. Every run must be justified by a change.
-- Every workflow has `concurrency:` keyed on the ref with `cancel-in-progress: true` (see [GitHub docs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)).
+- Every workflow has a `concurrency:` group with `group: ${{ github.workflow }}-${{ github.ref }}` and `cancel-in-progress: ${{ github.event_name != 'merge_group' }}` (see [GitHub docs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)). Deploy, release, publish and other non-interruptible workflows keep the group with `cancel-in-progress: false` (or cancel only `pull_request` runs, never a push to main). Do not add a group to `workflow_call` workflows.
 - Use `ubuntu-latest` unless the job truly needs macOS. Re-run only failed jobs (`gh run rerun --failed`).
 - Docs, markdown and agent instruction files must not trigger workflows: use `paths-ignore`.
 - Informational or nice-to-have workflows are `workflow_dispatch` only.

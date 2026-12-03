@@ -8,6 +8,11 @@ on:
         type: boolean
         default: true
 
+# Cancel superseded runs (not merge_group).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'merge_group' }}
+
 jobs:
   e2e:
     runs-on: ubuntu-latest

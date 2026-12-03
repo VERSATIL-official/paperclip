@@ -23,6 +23,11 @@ env:
   REGISTRY: ghcr.io/paperclipai
   VERSION: ${{ github.event.inputs.version || format('git-{0}', github.sha) }}
 
+# Deploy/provision/release: never cancel mid-run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-and-sign:
     runs-on: ubuntu-22.04
