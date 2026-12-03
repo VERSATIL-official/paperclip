@@ -224,3 +224,14 @@ PR #2218 (`feat/external-adapter-phase1`) adds external adapter support. See roo
 ## Design system
 
 `DESIGN.md` at the repo root is the source of truth for UI design decisions. The token-only rule applies to all `ui/` changes: every color, spacing, radius, type, shadow, and motion value in `ui/src/components/**` and `ui/src/pages/**` comes from the token layer in `ui/src/index.css` — no hex, raw px, arbitrary Tailwind bracket values, or raw `font-size`/`fontSize` declarations in components, outside the documented allowlist in `ui/src/index.css`. Run `pnpm check:token-gates` (`scripts/check-token-gates.mjs`) before committing UI changes — it fails on any violation not covered by that allowlist.
+
+## CI cost discipline ("fast and frugal CI")
+
+The Enterprise Actions budget is capped at **$300/month with a hard block** and is shared by every repo in VERSATIL-official. Hosted macOS costs about 10x Linux per minute ([pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing)).
+
+- Never start a workflow, re-run, or push an empty commit just to verify. Read existing runs with `gh run list` / `gh run view`, and run checks locally first. Every run must be justified by a change.
+- Every workflow has `concurrency:` keyed on the ref with `cancel-in-progress: true` (see [GitHub docs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)).
+- Use `ubuntu-latest` unless the job truly needs macOS. Re-run only failed jobs (`gh run rerun --failed`).
+- Docs, markdown and agent instruction files must not trigger workflows: use `paths-ignore`.
+- Informational or nice-to-have workflows are `workflow_dispatch` only.
+- When touching CI, report runs cancelled, workflows changed, and estimated cost avoided.
